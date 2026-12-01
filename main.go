@@ -9,7 +9,7 @@ import (
 
 	"github.com/bowkov99-creator/go-parser-books/cmd"
 	"github.com/bowkov99-creator/go-parser-books/config"
-
+"github.com/bowkov99-creator/go-parser-books/worker"
 	"github.com/gocolly/colly/v2"
 	"go.uber.org/zap"
 )
@@ -30,7 +30,25 @@ type Book struct {
 }
 
 // main - точка входа в программу
-func main() {
+func main(){
+	cli := cmd.NewCLI()
+
+	// Регистрация команды "run"
+	cli.RegisterCommand("run", "Запуск парсера", func(args []string) {
+		if err := cmd.RunParser(args); err != nil {
+			// Обработка ошибки, если аргументы некорректные или другая проблема
+			fmt.Printf("Ошибка при запуске парсера: %v\n", err)
+		}
+	})
+
+	// Добавляем команду "help" для справки
+	cli.RegisterCommand("help", "Вывод справки по командам", func(args []string) {
+		cli.Run()
+	})
+
+	// Запуск CLI
+	cli.Run()
+} {
 	// Загрузка конфигурации
 	cfg, err := config.LoadConfig("config/config.yaml")
 	if err != nil {

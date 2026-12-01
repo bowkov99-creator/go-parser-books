@@ -7,3 +7,9 @@ worker:
   timeout: 30
   maxRetries: 3
   retryInterval: 5
+  
+# config.yaml
+
+worker:
+  timeout: 30s
+  maxRecipes: 10

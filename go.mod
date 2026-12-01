@@ -3,8 +3,10 @@ module github.com/bowkov99-creator/go-parser-books
 go 1.26.2
 
 require (
+	github.com/gocolly/colly v1.2.0
 	github.com/gocolly/colly/v2 v2.3.0
 	go.uber.org/zap v1.28.0
+	gopkg.in/yaml.v2 v2.4.0
 )
 
 require (
@@ -26,5 +28,4 @@ require (
 	golang.org/x/text v0.31.0 // indirect
 	google.golang.org/appengine v1.6.8 // indirect
 	google.golang.org/protobuf v1.36.10 // indirect
-	gopkg.in/yaml.v2 v2.4.0 // indirect
 )
