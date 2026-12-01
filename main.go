@@ -3,12 +3,13 @@ package main
 import (
 	"flag"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
-	// Замените на путь к пакету cmd из вашего go.mod, если он отличается
-
 	"github.com/bowkov99-creator/go-parser-books/cmd"
+	"github.com/bowkov99-creator/go-parser-books/config"
+
 	"github.com/gocolly/colly/v2"
 	"go.uber.org/zap"
 )
@@ -30,7 +31,60 @@ type Book struct {
 
 // main - точка входа в программу
 func main() {
+	// Загрузка конфигурации
+	cfg, err := config.LoadConfig("config/config.yaml")
+	if err != nil {
+		log.Fatalf("Ошибка загрузки конфигурации: %v", err)
+	}
+
+	// Использование конфигурации
+	fmt.Printf("Database URL: %s\n", cfg.Database.URL)
+	fmt.Printf("Worker Type: %d\n", cfg.Worker.Type)
+	fmt.Printf("Max Recipes: %d\n", cfg.Worker.MaxRecipes)
+	fmt.Printf("Timeout: %d\n", cfg.Worker.Timeout)
+	fmt.Printf("Max Retries: %d\n", cfg.Worker.MaxRetries)
+	fmt.Printf("Retry Interval: %d\n", cfg.Worker.RetryInterval)
 	cli := cmd.NewCLI()
+
+	// Команда "run" для запуска парсера
+	// Регистрация команды "run"
+	cli.RegisterCommand("run", "Запуск парсера", func(args []string) {
+		var configPath string
+		fs := flag.NewFlagSet("run", flag.ExitOnError)
+		fs.StringVar(&configPath, "config", "config/config.yaml", "Путь к файлу конфигурации")
+		fs.Parse(args)
+		fmt.Printf("Запуск парсера с конфигурацией: %s\n", configPath)
+		// Здесь будет логика запуска парсера, например, загрузка конфигурации
+		if err := cmd.RunParser(args); err != nil {
+			// Обработка ошибки, если аргументы некорректные или другая проблема
+			fmt.Printf("Ошибка при запуске парсера: %v\n", err)
+		}
+	})
+
+	// Команда "help" для отображения списка команд
+	// Добавляем команду "help" для справки
+	cli.RegisterCommand("help", "Вывод справки по командам", func(args []string) {
+		cli.PrintHelp()
+		cli.Run()
+	})
+
+	// Запуск CLI
+	cli.Run()
+
+	cfg, err = config.LoadConfig("config/config.yaml")
+	if err != nil {
+		log.Fatalf("Ошибка загрузки конфигурации: %v", err)
+	}
+
+	// Использование конфигурации
+	fmt.Printf("Database URL: %s\n", cfg.Database.URL)
+	fmt.Printf("Worker Type: %d\n", cfg.Worker.Type)
+	fmt.Printf("Max Recipes: %d\n", cfg.Worker.MaxRecipes)
+	fmt.Printf("Timeout: %d\n", cfg.Worker.Timeout)
+	fmt.Printf("Max Retries: %d\n", cfg.Worker.MaxRetries)
+	fmt.Printf("Retry Interval: %d\n", cfg.Worker.RetryInterval)
+
+	cli = cmd.NewCLI()
 
 	// Команда "run" для запуска парсера
 	cli.RegisterCommand("run", "Запуск парсера", func(args []string) {
